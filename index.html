@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Study - Hỗ trợ học tập thông minh Kinh tế số</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Hiệu ứng lật thẻ 3D cho Flashcard */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Thanh cuộn tinh tế */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Hiệu ứng chuyển trang mượt */
+    .view-section {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Container thông báo Toast (thay thế hoàn toàn alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Layout chính -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar trên Desktop -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
+      <div class="flex items-center gap-3 px-6 h-16 border-b border-slate-100">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-sm">
+          <!-- Icon Logo AI Study -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900">AI Study</span>
+          <p class="text-[11px] font-medium text-indigo-600 leading-none">2473110020 · Hương Giang</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-indigo-50 text-indigo-700">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+          Tổng quan
+        </button>
+
+        <button data-nav="summarizer" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 3.375 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          Tóm tắt (TF-IDF)
+        </button>
+
+        <button data-nav="flashcards" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" />
+          </svg>
+          Flashcards (SM-2)
+        </button>
+
+        <button data-nav="quiz" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Trắc nghiệm ôn luyện
+        </button>
+
+        <button data-nav="rag" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+          </svg>
+          Hỏi đáp RAG/LLM
+        </button>
+      </nav>
+
+      <!-- Thẻ thông tin nhỏ ở chân sidebar + Quản lý dữ liệu -->
+      <div class="p-3 m-3 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-100 space-y-2.5">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold text-indigo-700">
+            <span>🔥</span> Chuỗi học tập hiện tại
+          </div>
+          <p class="text-lg font-bold text-slate-900"><span id="sidebar-streak">0</span> ngày liên tiếp</p>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-indigo-100/80">
+          <button onclick="exportAllData()" title="Xuất JSON" class="py-1.5 px-1 rounded-lg bg-white hover:bg-indigo-100 text-[10px] font-semibold text-indigo-700 border border-indigo-200 transition">Export</button>
+          <label title="Nhập JSON" class="py-1.5 px-1 rounded-lg bg-white hover:bg-indigo-100 text-[10px] font-semibold text-slate-700 border border-slate-200 text-center cursor-pointer transition">
+            Import
+            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button onclick="resetAllData()" title="Reset dữ liệu" class="py-1.5 px-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-semibold text-rose-700 border border-rose-200 transition">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Header trên Mobile -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <span class="font-bold text-base text-slate-900">AI Study</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+          🔥 <span id="mobile-streak">0</span>
+        </span>
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          ⚡ <span id="mobile-xp">0</span> XP
+        </span>
+      </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 lg:pl-64 pb-20 lg:pb-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================= -->
+        <!-- 1. VIEW: TỔNG QUAN (DASHBOARD)            -->
+        <!-- ========================================= -->
+        <section id="view-dashboard" class="view-section space-y-6">
+          <!-- Banner chào mừng -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-600 p-6 sm:p-8 text-white shadow-lg shadow-indigo-200/50">
+            <div class="relative z-10 max-w-2xl">
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur mb-3">
+                🎓 Kinh tế số · 2473110020 - Đồng Thị Hương Giang
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+                Chào mừng bạn trở lại với AI Study!
+              </h1>
+              <p class="mt-2 text-indigo-100 text-sm sm:text-base leading-relaxed">
+                Tóm tắt tài liệu bài giảng bằng thuật toán TF-IDF, ôn tập ngắt quãng SuperMemo-2, hỏi đáp RAG/LLM và kiểm tra kiến thức tức thì ngay trên trình duyệt.
+              </p>
+              <div class="mt-5 flex flex-wrap gap-3">
+                <button onclick="switchTab('summarizer')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition shadow-sm">
+                  Tóm tắt tài liệu ngay
+                </button>
+                <button onclick="switchTab('flashcards')" class="px-4 py-2.5 rounded-xl bg-indigo-700/60 hover:bg-indigo-700/80 text-white font-semibold text-sm border border-white/20 transition">
+                  Ôn thẻ Flashcard
+                </button>
+                <button onclick="switchTab('rag')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/20 transition">
+                  Hỏi đáp RAG/LLM
+                </button>
+              </div>
+            </div>
+            <!-- Họa tiết trang trí -->
+            <div class="hidden sm:block absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10"></div>
+            <div class="hidden sm:block absolute right-16 -bottom-16 w-40 h-40 rounded-full bg-blue-400/20"></div>
+          </div>
+
+          <!-- 4 Thẻ thống kê (Stats Grid) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Chuỗi học</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-base">🔥</span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span id="stat-streak">0</span></div>
+              <p class="text-xs text-slate-500 mt-1">Ngày liên tục (Streak)</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kinh nghiệm</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">⚡</span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600"><span id="stat-xp">0</span></div>
+              <p class="text-xs text-slate-500 mt-1">Điểm XP tích lũy</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Thẻ cần ôn</span>
+                <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-base">🗂️</span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span id="stat-due-cards">0</span></div>
+              <p class="text-xs text-slate-500 mt-1">Trên tổng <span id="stat-total-cards">0</span> thẻ SM-2</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Trắc nghiệm</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">✅</span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span id="stat-quiz-done">0</span></div>
+              <p class="text-xs text-slate-500 mt-1">Lượt bài đã hoàn thành</p>
+            </div>
+          </div>
+
+          <!-- Lối tắt nhanh & Thanh tiến độ học tập -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+              <h2 class="text-base font-bold text-slate-900 mb-4">Tiến độ mục tiêu học tập</h2>
+              <div class="space-y-5">
+                <div>
+                  <div class="flex justify-between text-sm font-medium mb-1.5">
+                    <span class="text-slate-700">Mức độ ghi nhớ thẻ Flashcard (SM-2)</span>
+                    <span class="text-indigo-600 font-semibold" id="progress-cards-text">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-cards-bar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-sm font-medium mb-1.5">
+                    <span class="text-slate-700">Cấp độ XP tiếp theo (<span id="level-label">Cấp 1</span>)</span>
+                    <span class="text-blue-600 font-semibold" id="progress-xp-text">0 / 100 XP</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-xp-bar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-sm font-medium mb-1.5">
+                    <span class="text-slate-700">Tài liệu đã tóm tắt (TF-IDF)</span>
+                    <span class="text-emerald-600 font-semibold" id="progress-summary-text">0 tài liệu</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-summary-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 mb-3">Truy cập nhanh</h2>
+                <div class="space-y-2.5">
+                  <button onclick="switchTab('summarizer')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 hover:border-indigo-200 transition text-left">
+                    <span class="text-sm font-medium text-slate-800">📝 Tóm tắt văn bản TF-IDF</span>
+                    <span class="text-indigo-600 text-sm">→</span>
+                  </button>
+                  <button onclick="switchTab('flashcards')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 hover:border-indigo-200 transition text-left">
+                    <span class="text-sm font-medium text-slate-800">🃏 Lật thẻ Flashcards SM-2</span>
+                    <span class="text-indigo-600 text-sm">→</span>
+                  </button>
+                  <button onclick="switchTab('rag')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 hover:border-indigo-200 transition text-left">
+                    <span class="text-sm font-medium text-slate-800">✨ Hỏi đáp RAG/LLM</span>
+                    <span class="text-indigo-600 text-sm">→</span>
+                  </button>
+                  <button onclick="switchTab('quiz')" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 hover:border-indigo-200 transition text-left">
+                    <span class="text-sm font-medium text-slate-800">🎯 Làm bài Trắc nghiệm</span>
+                    <span class="text-indigo-600 text-sm">→</span>
+                  </button>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-4">Mọi dữ liệu được lưu tự động trên trình duyệt (localStorage).</p>
+            </div>
+          </div>
+
+          <!-- Huy hiệu, Cảnh báo nguy cơ quên & Quản lý lưu trữ -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Huy hiệu học tập -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+              <h2 class="text-base font-bold text-slate-900 mb-3">🏅 Huy hiệu đạt được</h2>
+              <div id="badges-grid" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- Cảnh báo nguy cơ quên kiến thức -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-bold text-slate-900">⚠️ Nguy cơ quên kiến thức</h2>
+                <span id="forgetting-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">0 thẻ</span>
+              </div>
+              <div id="forgetting-list" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
+            </div>
+
+            <!-- Quản lý dữ liệu localStorage -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 mb-2">💾 Dữ liệu cục bộ (localStorage)</h2>
+                <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                  Sao lưu toàn bộ hồ sơ XP, thẻ SM-2, kho ngữ cảnh RAG và lịch sử telemetry ra tệp JSON hoặc khôi phục nhanh.
+                </p>
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="exportAllData()" class="py-2 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">Export</button>
+                  <label class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold text-center cursor-pointer transition">
+                    Import
+                    <input id="import-json-dashboard" type="file" accept=".json,application/json" class="hidden" />
+                  </label>
+                  <button onclick="resetAllData()" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200 transition">Reset</button>
+                </div>
+              </div>
+              <p id="storage-doc-count" class="text-[11px] text-slate-400 mt-4">Kho tài liệu RAG: 0 đoạn</p>
+            </div>
+          </div>
+
+          <!-- Lịch sử Telemetry & Export JSON -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">📊 Lịch sử Telemetry vận hành</h2>
+                <p class="text-xs text-slate-500">Ghi nhận các sự kiện TF-IDF, SM-2, RAG và Trắc nghiệm phục vụ đánh giá thực nghiệm.</p>
+              </div>
+              <button onclick="exportTelemetryJson()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                ⬇ Export Telemetry JSON
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                    <th class="py-2 pr-3 font-semibold">Thời gian</th>
+                    <th class="py-2 pr-3 font-semibold">Mô-đun</th>
+                    <th class="py-2 pr-3 font-semibold">Sự kiện</th>
+                    <th class="py-2 font-semibold">Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody id="telemetry-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 2. VIEW: TÓM TẮT TÀI LIỆU (TF-IDF)        -->
+        <!-- ========================================= -->
+        <section id="view-summarizer" class="view-section hidden space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Tóm tắt tài liệu (Thuật toán TF-IDF)</h1>
+            <p class="text-sm text-slate-500 mt-1">Tải tệp <code class="text-indigo-600">.txt/.md</code> hoặc dán văn bản bài giảng, tiền xử lý tiếng Việt, trích xuất câu trọng tâm và sinh Flashcard/Quiz tự động.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Cột nhập liệu -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="summary-input" class="text-sm font-semibold text-slate-800">Nội dung bài giảng gốc</label>
+                <div class="flex flex-wrap gap-2">
+                  <label class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">
+                    📂 Tải .txt / .md
+                    <input id="summary-file-input" type="file" accept=".txt,.md,text/plain,text/markdown" class="hidden" />
+                  </label>
+                  <button id="btn-load-sample" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                    Văn bản mẫu
+                  </button>
+                </div>
+              </div>
+
+              <textarea id="summary-input" rows="10" placeholder="Dán đoạn văn bản bài giảng vào đây hoặc tải tệp .txt / .md..." class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y"></textarea>
+
+              <div class="space-y-2 pt-1">
+                <div class="flex justify-between text-sm">
+                  <span class="font-medium text-slate-700">Số câu muốn tóm tắt</span>
+                  <span class="font-bold text-indigo-600"><span id="summary-count-val">3</span> câu</span>
+                </div>
+                <input id="summary-count" type="range" min="1" max="5" value="3" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+
+              <div class="flex gap-3 pt-2">
+                <button id="btn-run-summary" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                  Phân tích & Tóm tắt
+                </button>
+                <button id="btn-clear-summary" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">
+                  Xóa
+                </button>
+              </div>
+            </div>
+
+            <!-- Cột kết quả -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-slate-800">Kết quả tóm tắt trích xuất</h2>
+                <span id="compression-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Nén 0%
+                </span>
+              </div>
+
+              <div id="summary-result-box" class="flex-1 rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-sm text-slate-700 leading-relaxed min-h-[180px]">
+                <p class="text-slate-400 italic">Kết quả tóm tắt, điểm từ khóa TF-IDF và câu trích xuất sẽ hiển thị tại đây.</p>
+              </div>
+
+              <!-- Từ khóa & điểm TF-IDF -->
+              <div id="keywords-container" class="hidden mt-4">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Từ khóa trọng tâm & Điểm TF-IDF</p>
+                <div id="keywords-list" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Nút hành động kết quả -->
+              <div id="summary-actions" class="hidden flex-wrap gap-2 mt-4 pt-4 border-t border-slate-100">
+                <button id="btn-copy-summary" class="flex-1 min-w-[120px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                  📋 Sao chép
+                </button>
+                <button id="btn-summary-to-card" class="flex-1 min-w-[140px] py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
+                  🃏 Tạo Flashcard tự động
+                </button>
+                <button id="btn-summary-to-quiz" class="flex-1 min-w-[140px] py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200 transition">
+                  🎯 Sinh Quiz tự động
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 3. VIEW: FLASHCARDS (SUPERMEMO-2 / SM-2)  -->
+        <!-- ========================================= -->
+        <section id="view-flashcards" class="view-section hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900">Flashcards (Thuật toán SM-2)</h1>
+              <p class="text-sm text-slate-500 mt-1">Ôn tập ngắt quãng theo đường cong quên lãng Ebbinghaus với hiệu ứng lật thẻ 3D.</p>
+            </div>
+            <button id="btn-toggle-add-card" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+              + Thêm thẻ mới
+            </button>
+          </div>
+
+          <!-- Form thêm thẻ mới (ẩn/hiện) -->
+          <div id="add-card-panel" class="hidden bg-white rounded-2xl p-5 border border-indigo-100 shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-slate-800">Tạo thẻ Flashcard mới</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mặt trước (Thuật ngữ / Câu hỏi)</label>
+                <input id="new-card-front" type="text" placeholder="Ví dụ: Kinh tế nền tảng (Platform Economy) là gì?" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mặt sau (Định nghĩa / Đáp án)</label>
+                <input id="new-card-back" type="text" placeholder="Ví dụ: Mô hình kinh doanh tạo giá trị qua kết nối số..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button id="btn-cancel-add-card" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Hủy</button>
+              <button id="btn-save-card" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Lưu thẻ</button>
+            </div>
+          </div>
+
+          <!-- Khu vực lật thẻ 3D -->
+          <div class="max-w-2xl mx-auto space-y-5">
+            <!-- Thanh thông số thẻ SM-2 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm text-xs">
+              <span class="font-semibold text-slate-700">Thẻ <span id="card-index">1</span> / <span id="card-total">6</span></span>
+              <div class="flex flex-wrap gap-3 text-slate-600">
+                <span>Hệ số dễ (EF): <strong id="sm2-ef" class="text-indigo-600">2.50</strong></span>
+                <span>Lặp lại: <strong id="sm2-rep" class="text-slate-900">0</strong></span>
+                <span>Chu kỳ: <strong id="sm2-interval" class="text-emerald-600">0 ngày</strong></span>
+              </div>
+            </div>
+
+            <!-- Thẻ lật 3D -->
+            <div id="flashcard-stage" class="perspective-1000 w-full h-64 sm:h-72 cursor-pointer select-none">
+              <div id="flashcard-inner" class="transform-style-3d relative w-full h-full">
+                <!-- Mặt trước -->
+                <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border-2 border-indigo-100 shadow-md p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-4">Mặt trước</span>
+                  <p id="card-front-text" class="text-lg sm:text-2xl font-bold text-slate-900 leading-snug"></p>
+                  <p class="mt-6 text-xs text-slate-400">Nhấn vào thẻ để xem đáp án</p>
+                </div>
+
+                <!-- Mặt sau -->
+                <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-600 to-blue-600 text-white rounded-3xl shadow-md p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-100 bg-white/15 px-3 py-1 rounded-full mb-4">Đáp án / Giải thích</span>
+                  <p id="card-back-text" class="text-sm sm:text-lg font-medium leading-relaxed"></p>
+                  <p class="mt-6 text-xs text-indigo-200">Chọn mức độ ghi nhớ 0–5 bên dưới</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nút điều khiển & đánh giá SM-2 (0 - 5 đầy đủ) -->
+            <div class="space-y-3">
+              <button id="btn-flip-card" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                Xem đáp án / Lật thẻ
+              </button>
+
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <button onclick="rateCard(0)" class="py-2 px-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 transition">
+                  <div class="text-xs font-bold">0 · Quên</div>
+                  <div class="text-[10px] opacity-80">Ngay</div>
+                </button>
+                <button onclick="rateCard(1)" class="py-2 px-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 transition">
+                  <div class="text-xs font-bold">1 · Sai</div>
+                  <div class="text-[10px] opacity-80">Nhắc lại</div>
+                </button>
+                <button onclick="rateCard(2)" class="py-2 px-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 transition">
+                  <div class="text-xs font-bold">2 · Mờ</div>
+                  <div class="text-[10px] opacity-80">Sớm</div>
+                </button>
+                <button onclick="rateCard(3)" class="py-2 px-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 transition">
+                  <div class="text-xs font-bold">3 · Khó</div>
+                  <div class="text-[10px] opacity-80">SM-2</div>
+                </button>
+                <button onclick="rateCard(4)" class="py-2 px-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 transition">
+                  <div class="text-xs font-bold">4 · Tốt</div>
+                  <div class="text-[10px] opacity-80">Chuẩn</div>
+                </button>
+                <button onclick="rateCard(5)" class="py-2 px-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition">
+                  <div class="text-xs font-bold">5 · Dễ</div>
+                  <div class="text-[10px] opacity-80">Giãn dài</div>
+                </button>
+              </div>
+              <p class="text-center text-xs text-slate-500">
+                Ngày ôn tiếp theo: <strong id="sm2-next-due" class="text-indigo-600">Hôm nay</strong>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 4. VIEW: TRẮC NGHIỆM ÔN LUYỆN             -->
+        <!-- ========================================= -->
+        <section id="view-quiz" class="view-section hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900">Trắc nghiệm ôn luyện (Gamification)</h1>
+              <p class="text-sm text-slate-500 mt-1">Trả lời câu hỏi chuyên ngành Kinh tế số & AI, nhận phản hồi tức thì và cộng điểm XP.</p>
+            </div>
+            <button id="btn-restart-quiz" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold transition">
+              ↻ Làm lại bài
+            </button>
+          </div>
+
+          <div class="max-w-2xl mx-auto">
+            <!-- Khu vực làm câu hỏi -->
+            <div id="quiz-card" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Câu <span id="quiz-current">1</span> / <span id="quiz-total">6</span></span>
+                <span class="text-indigo-600">Điểm phiên: <span id="quiz-score">0</span></span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 16%"></div>
+              </div>
+
+              <h2 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug pt-1"></h2>
+
+              <div id="quiz-options" class="space-y-2.5"></div>
+
+              <!-- Phản hồi tức thì -->
+              <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm leading-relaxed"></div>
+
+              <div class="flex justify-end pt-2">
+                <button id="btn-next-question" class="hidden px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                  Câu tiếp theo →
+                </button>
+              </div>
+            </div>
+
+            <!-- Màn hình tổng kết điểm -->
+            <div id="quiz-summary" class="hidden bg-white rounded-3xl p-8 border border-slate-200 shadow-sm text-center space-y-4">
+              <div class="text-5xl">🎉</div>
+              <h2 class="text-2xl font-bold text-slate-900">Hoàn thành bài ôn luyện!</h2>
+              <p class="text-slate-600 text-sm">Bạn trả lời đúng <strong id="final-correct" class="text-indigo-600">0</strong> / <span id="final-total">6</span> câu hỏi.</p>
+              <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-bold text-sm">
+                ⚡ +<span id="final-xp-earned">0</span> XP đã được cộng vào hồ sơ
+              </div>
+              <div class="pt-3">
+                <button onclick="restartQuiz()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                  Làm lại bài mới
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 5. VIEW: MÔ-ĐUN RAG / LLM MÔ PHỎNG        -->
+        <!-- ========================================= -->
+        <section id="view-rag" class="view-section hidden space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Hỏi đáp thông minh (RAG / LLM Mô phỏng)</h1>
+            <p class="text-sm text-slate-500 mt-1">Truy xuất ngữ cảnh từ tài liệu đã lưu trong <code class="text-indigo-600">localStorage</code>, hạn chế ảo giác và có cơ chế fallback an toàn khi thiếu ngữ cảnh.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Kho ngữ cảnh RAG -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <h2 class="text-sm font-bold text-slate-900">Kho ngữ cảnh tài liệu (Chunks)</h2>
+              <textarea id="rag-new-doc" rows="4" placeholder="Thêm đoạn tài liệu hoặc ghi chú môn Kinh tế số vào kho RAG..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              <button id="btn-add-rag-doc" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                + Nạp vào kho RAG
+              </button>
+              <div id="rag-docs-list" class="space-y-2 max-h-64 overflow-y-auto pt-2"></div>
+            </div>
+
+            <!-- Khung hỏi đáp -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900">Trợ lý học tập RAG</h2>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Grounded Context + Fallback</span>
+              </div>
+
+              <div class="flex gap-2">
+                <input id="rag-query-input" type="text" placeholder="Ví dụ: Kinh tế số là gì? Hoặc: Giá vàng hôm nay bao nhiêu?" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="btn-run-rag" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                  Truy vấn
+                </button>
+              </div>
+
+              <div id="rag-answer-box" class="flex-1 rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 leading-relaxed min-h-[220px]">
+                <p class="text-slate-400 italic">Nhập câu hỏi để hệ thống tính độ tương đồng từ vựng/TF-IDF, trích xuất ngữ cảnh liên quan và tổng hợp câu trả lời.</p>
+              </div>
+
+              <div id="rag-sources-box" class="hidden space-y-2">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Ngữ cảnh đã truy xuất</p>
+                <div id="rag-sources-list" class="space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar trên Mobile -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around">
+      <button data-nav="dashboard" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-indigo-600">
+        <span class="text-xs">📊</span>
+        <span class="text-[10px] font-semibold">Tổng quan</span>
+      </button>
+      <button data-nav="summarizer" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500">
+        <span class="text-xs">📝</span>
+        <span class="text-[10px] font-semibold">Tóm tắt</span>
+      </button>
+      <button data-nav="flashcards" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500">
+        <span class="text-xs">🃏</span>
+        <span class="text-[10px] font-semibold">SM-2</span>
+      </button>
+      <button data-nav="rag" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500">
+        <span class="text-xs">✨</span>
+        <span class="text-[10px] font-semibold">RAG</span>
+      </button>
+      <button data-nav="quiz" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-500">
+        <span class="text-xs">🎯</span>
+        <span class="text-[10px] font-semibold">Quiz</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- JAVASCRIPT LOGIC CHÍNH                            -->
+  <!-- ================================================= -->
+  <script>
+    // Khóa lưu trữ localStorage
+    const STORAGE_KEY = 'ai_study_2473110020_huonggiang_v2';
+
+    // Dữ liệu văn bản mẫu Kinh tế số cho TF-IDF
+    const SAMPLE_TEXT = `Kinh tế số là nền kinh tế dựa trên công nghệ số và dữ liệu, trong đó các giao dịch thương mại và hoạt động sản xuất được thực hiện thông qua nền tảng internet. Chuyển đổi số không chỉ đơn thuần là số hóa tài liệu giấy tờ mà còn là sự thay đổi toàn diện mô hình kinh doanh, quy trình vận hành và trải nghiệm khách hàng của doanh nghiệp. Trong kỷ nguyên dữ liệu lớn, Big Data kết hợp với trí tuệ nhân tạo giúp doanh nghiệp phân tích hành vi người tiêu dùng chính xác hơn và đưa ra quyết định kinh doanh kịp thời. Thương mại điện tử là một trong những trụ cột phát triển nhanh nhất của kinh tế số tại Việt Nam nhờ sự phổ biến của điện thoại thông minh và thanh toán không dùng tiền mặt. Tuy nhiên, quá trình phát triển kinh tế số cũng đặt ra nhiều thách thức về bảo mật thông tin, quyền riêng tư dữ liệu và nhu cầu đào tạo nguồn nhân lực công nghệ chất lượng cao. Sinh viên ngành Kinh tế số cần trang bị đồng thời kiến thức kinh tế hiện đại, tư duy phân tích dữ liệu và khả năng ứng dụng công cụ AI vào học tập cũng như công việc thực tiễn.`;
+
+    // Kho tài liệu mặc định cho mô-đun RAG
+    const DEFAULT_RAG_DOCS = [
+      'Kinh tế số (Digital Economy) vận hành dựa trên công nghệ số, dữ liệu lớn và nền tảng internet nhằm tối ưu hóa sản xuất, phân phối và thương mại điện tử.',
+      'Chuyển đổi số (Digital Transformation) là quá trình thay đổi toàn diện mô hình kinh doanh, quy trình vận hành và trải nghiệm số, khác với số hóa đơn thuần.',
+      'Thuật toán TF-IDF chấm điểm câu trích xuất dựa trên tần suất từ (TF) và nghịch đảo tần suất văn bản (IDF), giúp giảm ảo giác khi tóm tắt tài liệu.',
+      'SuperMemo-2 (SM-2) điều chỉnh Easiness Factor (EF, tối thiểu 1.3), số lần lặp và khoảng cách ngày ôn tập dựa trên điểm tự đánh giá từ 0 đến 5.'
+    ];
+
+    // Bộ 6 thẻ Flashcard mẫu chuyên ngành Kinh tế số
+    const DEFAULT_FLASHCARDS = [
+      {
+        id: 1,
+        front: 'Kinh tế số (Digital Economy) là gì?',
+        back: 'Là nền kinh tế vận hành dựa trên công nghệ số, dữ liệu lớn và internet, giúp tối ưu hóa sản xuất, phân phối và tiêu dùng.',
+        ef: 2.5,
+        repetitions: 0,
+        interval: 0,
+        dueDate: new Date().toISOString()
+      },
+      {
+        id: 2,
+        front: 'Thương mại điện tử (E-Commerce) bao gồm những hoạt động nào?',
+        back: 'Hoạt động mua bán hàng hóa, cung ứng dịch vụ và thực hiện giao dịch thanh toán thông qua các phương tiện điện tử và mạng internet.',
+        ef: 2.5,
+        repetitions: 0,
+        interval: 0,
+        dueDate: new Date().toISOString()
+      },
+      {
+        id: 3,
+        front: 'Chuyển đổi số (Digital Transformation) khác gì so với số hóa?',
+        back: 'Số hóa chuyển dữ liệu vật lý sang dạng số. Chuyển đổi số thay đổi toàn diện mô hình kinh doanh, quy trình vận hành và văn hóa doanh nghiệp dựa trên công nghệ số.',
+        ef: 2.5,
+        repetitions: 0,
+        interval: 0,
+        dueDate: new Date().toISOString()
+      },
+      {
+        id: 4,
+        front: 'Đường cong quên lãng Ebbinghaus mô tả điều gì?',
+        back: 'Mô tả tốc độ suy giảm trí nhớ của con người theo thời gian nếu không có sự ôn tập lặp lại đúng thời điểm (ngắt quãng).',
+        ef: 2.5,
+        repetitions: 0,
+        interval: 0,
+        dueDate: new Date().toISOString()
+      },
+      {
+        id: 5,
+        front: 'Big Data (Dữ liệu lớn) có vai trò gì trong Kinh tế số?',
+        back: 'Giúp doanh nghiệp thu thập, phân tích hành vi khách hàng ở quy mô lớn để cá nhân hóa dịch vụ và hỗ trợ ra quyết định chiến lược.',
+        ef: 2.5,
+        repetitions: 0,
+        interval: 0,
+        dueDate: new Date().toISOString()
+      },
+      {
+        id: 6,
+        front: 'Thuật toán SuperMemo-2 (SM-2) hoạt động dựa trên yếu tố nào?',
+        back: 'Dựa trên điểm tự đánh giá mức độ ghi nhớ (từ 0 đến 5) để tự động tính hệ số dễ nhớ (EF) và giãn cách thời gian ôn tập tiếp theo.',
+        ef: 2.5,
+        repetitions: 0,
+        interval: 0,
+        dueDate: new Date().toISOString()
+      }
+    ];
+
+    // Bộ 6 câu hỏi trắc nghiệm ôn luyện
+    const DEFAULT_QUIZ = [
+      {
+        question: 'Trụ cột nào sau đây được xem là phát triển nhanh nhất trong nền kinh tế số tại Việt Nam?',
+        options: ['Nông nghiệp truyền thống', 'Thương mại điện tử', 'Khai khoáng thủ công', 'In ấn truyền thống'],
+        correct: 1,
+        explanation: 'Thương mại điện tử tăng trưởng mạnh nhờ sự phổ biến của smartphone, logistics và thanh toán không tiền mặt.'
+      },
+      {
+        question: 'Trong thuật toán tóm tắt văn bản TF-IDF, từ khóa được đánh giá là quan trọng khi nào?',
+        options: [
+          'Xuất hiện ở tất cả mọi câu trong văn bản',
+          'Chỉ xuất hiện duy nhất một lần là từ nối',
+          'Xuất hiện nhiều trong một câu nhưng ít lặp lại tràn lan ở các câu khác',
+          'Là các từ dừng tiếng Việt như “và”, “là”, “của”'
+        ],
+        correct: 2,
+        explanation: 'TF cao (tần suất trong câu lớn) kết hợp IDF cao (ít phổ biến ở các câu khác) giúp làm nổi bật từ khóa đặc trưng.'
+      },
+      {
+        question: 'Theo thuật toán lặp lại ngắt quãng SM-2, nếu người học quên hoàn toàn (điểm 0), hệ thống sẽ xử lý thế nào?',
+        options: [
+          'Tăng chu kỳ ôn tập lên 30 ngày',
+          'Đưa số lần lặp (repetitions) về 0 và nhắc ôn lại ngay',
+          'Xóa thẻ khỏi cơ sở dữ liệu',
+          'Cộng thêm hệ số dễ nhớ EF lên mức tối đa'
+        ],
+        correct: 1,
+        explanation: 'Khi đánh giá dưới 3 điểm, thuật toán SM-2 reset số lần lặp về 0 và đặt lại khoảng cách ôn ngắn để củng cố trí nhớ.'
+      },
+      {
+        question: 'Mục đích chính của đường cong quên lãng Ebbinghaus trong học tập thông minh là gì?',
+        options: [
+          'Giảm số lượng môn học bắt buộc',
+          'Xác định thời điểm ôn tập ngắt quãng hợp lý để chống quên',
+          'Thay thế hoàn toàn giảng viên đại học',
+          'Nén kích thước tệp PDF bài giảng'
+        ],
+        correct: 1,
+        explanation: 'Ôn tập đúng lúc trước khi kiến thức rơi xuống ngưỡng quên giúp chuyển hóa trí nhớ ngắn hạn thành dài hạn.'
+      },
+      {
+        question: 'Công nghệ nào giúp doanh nghiệp phân tích hành vi khách hàng từ khối lượng giao dịch khổng lồ?',
+        options: ['Dữ liệu lớn (Big Data) & AI', 'Máy chữ cơ học', 'Lưu trữ băng từ', 'Bảng tính thủ công'],
+        correct: 0,
+        explanation: 'Big Data kết hợp AI cho phép xử lý dữ liệu thời gian thực và đưa ra dự báo, gợi ý cá nhân hóa chính xác.'
+      },
+      {
+        question: 'Hệ số dễ nhớ (Easiness Factor - EF) trong SM-2 có ngưỡng chặn dưới là bao nhiêu?',
+        options: ['0.5', '1.0', '1.3', '2.5'],
+        correct: 2,
+        explanation: 'SM-2 luôn giữ EF tối thiểu là 1.3 để đảm bảo khoảng cách giữa các lần ôn tập không bị suy biến quá mức.'
+      }
+    ];
+
+    // Danh sách từ dừng (Stop words) tiếng Việt cơ bản cho TF-IDF
+    const VIETNAMESE_STOPWORDS = new Set([
+      'là','và','của','trong','có','được','cho','với','các','những','một','này','khi','như',
+      'để','từ','trên','dưới','tại','cũng','không','chỉ','nhiều','hơn','rất','đang','đã',
+      'sẽ','về','ra','vào','hay','hoặc','nhưng','mà','bởi','vì','do','thì','lại','đến','ở',
+      'người','việc','đó','này','kia','nên','cần','phải','theo','qua','nào','gì','sự','tính',
+      'giúp','làm','dùng','nếu','cả','nhưng','còn','tới','rằng','thể','cách','nhất'
+    ]);
+
+    // Trạng thái ứng dụng
+    let appState = loadState();
+    let currentCardIndex = 0;
+    let isCardFlipped = false;
+    let lastSummaryText = '';
+    let lastSummaryKeywords = [];
+
+    // Biến phiên trắc nghiệm
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function createDefaultState() {
+      return {
+        student: { mssv: '2473110020', name: 'Đồng Thị Hương Giang', major: 'Kinh tế số' },
+        xp: 20,
+        streak: 1,
+        lastStudyDate: new Date().toDateString(),
+        quizCompleted: 0,
+        summariesCount: 0,
+        flashcards: JSON.parse(JSON.stringify(DEFAULT_FLASHCARDS)),
+        quizBank: JSON.parse(JSON.stringify(DEFAULT_QUIZ)),
+        ragDocs: [...DEFAULT_RAG_DOCS],
+        telemetry: [
+          {
+            time: new Date().toLocaleTimeString('vi-VN'),
+            module: 'System',
+            event: 'INIT_SESSION',
+            detail: 'Khởi tạo hồ sơ AI Study (2473110020 - Đồng Thị Hương Giang)'
+          }
+        ]
+      };
+    }
+
+    function recordTelemetry(module, event, detail) {
+      if (!Array.isArray(appState.telemetry)) appState.telemetry = [];
+      appState.telemetry.unshift({
+        time: new Date().toLocaleString('vi-VN'),
+        module,
+        event,
+        detail
+      });
+      if (appState.telemetry.length > 60) appState.telemetry.length = 60;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = createDefaultState();
+          return {
+            ...base,
+            ...parsed,
+            flashcards: Array.isArray(parsed.flashcards) && parsed.flashcards.length > 0 ? parsed.flashcards : base.flashcards,
+            quizBank: Array.isArray(parsed.quizBank) && parsed.quizBank.length > 0 ? parsed.quizBank : base.quizBank,
+            ragDocs: Array.isArray(parsed.ragDocs) ? parsed.ragDocs : base.ragDocs,
+            telemetry: Array.isArray(parsed.telemetry) ? parsed.telemetry : base.telemetry
+          };
+        }
+      } catch (e) {
+        console.warn('Không đọc được localStorage:', e);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Không lưu được localStorage:', e);
+      }
+      updateDashboardUI();
+    }
+
+    // Export / Import / Reset localStorage
+    function downloadJson(filename, payload) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAllData() {
+      recordTelemetry('Storage', 'EXPORT_ALL', `Xuất ${appState.flashcards.length} thẻ & ${appState.ragDocs.length} tài liệu RAG`);
+      saveState();
+      downloadJson('ai_study_2473110020_backup.json', appState);
+      showToast('Đã xuất toàn bộ dữ liệu JSON!', 'success');
+    }
+
+    function exportTelemetryJson() {
+      downloadJson('ai_study_2473110020_telemetry.json', {
+        student: appState.student,
+        exportedAt: new Date().toISOString(),
+        telemetry: appState.telemetry
+      });
+      showToast('Đã xuất lịch sử Telemetry JSON!', 'success');
+    }
+
+    function handleImportJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(String(ev.target.result || '{}'));
+          if (!Array.isArray(imported.flashcards)) {
+            showToast('Tệp JSON không đúng cấu trúc AI Study.', 'error');
+            return;
+          }
+          appState = { ...createDefaultState(), ...imported };
+          recordTelemetry('Storage', 'IMPORT_ALL', 'Khôi phục dữ liệu từ tệp JSON');
+          saveState();
+          renderFlashcard();
+          renderQuizQuestion();
+          renderRagDocs();
+          showToast('Nhập dữ liệu JSON thành công!', 'success');
+        } catch (err) {
+          showToast('Lỗi đọc tệp JSON: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function resetAllData() {
+      appState = createDefaultState();
+      currentCardIndex = 0;
+      quizIndex = 0;
+      quizScore = 0;
+      saveState();
+      renderFlashcard();
+      renderQuizQuestion();
+      renderRagDocs();
+      showToast('Đã đặt lại toàn bộ dữ liệu về mặc định!', 'info');
+    }
+
+    // Hiển thị thông báo Toast
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(12px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // Chuyển đổi Tab
+    function switchTab(tabName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Cập nhật nút Sidebar desktop
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tabName;
+        btn.classList.toggle('bg-indigo-50', active);
+        btn.classList.toggle('text-indigo-700', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('hover:bg-slate-100', !active);
+      });
+
+      // Cập nhật nút Bottom bar mobile
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === tabName;
+        btn.classList.toggle('text-indigo-600', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      if (tabName === 'flashcards') renderFlashcard();
+      if (tabName === 'quiz') renderQuizQuestion();
+      if (tabName === 'rag') renderRagDocs();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Gắn sự kiện click chuyển tab
+    document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+    });
+
+    // Cập nhật chỉ số Dashboard, Huy hiệu, Cảnh báo quên & Telemetry
+    function updateDashboardUI() {
+      const now = new Date();
+      const dueCards = appState.flashcards.filter(c => new Date(c.dueDate) <= now).length;
+      const totalCards = appState.flashcards.length;
+      const masteredCards = appState.flashcards.filter(c => c.repetitions >= 1).length;
+      const masteredPct = totalCards > 0 ? Math.round((masteredCards / totalCards) * 100) : 0;
+
+      const level = Math.floor(appState.xp / 100) + 1;
+      const xpInLevel = appState.xp % 100;
+
+      document.getElementById('stat-streak').textContent = appState.streak;
+      document.getElementById('sidebar-streak').textContent = appState.streak;
+      document.getElementById('mobile-streak').textContent = appState.streak;
+
+      document.getElementById('stat-xp').textContent = appState.xp;
+      document.getElementById('mobile-xp').textContent = appState.xp;
+
+      document.getElementById('stat-due-cards').textContent = dueCards;
+      document.getElementById('stat-total-cards').textContent = totalCards;
+      document.getElementById('stat-quiz-done').textContent = appState.quizCompleted;
+
+      document.getElementById('progress-cards-text').textContent = `${masteredPct}%`;
+      document.getElementById('progress-cards-bar').style.width = `${masteredPct}%`;
+
+      document.getElementById('level-label').textContent = `Cấp ${level}`;
+      document.getElementById('progress-xp-text').textContent = `${xpInLevel} / 100 XP`;
+      document.getElementById('progress-xp-bar').style.width = `${xpInLevel}%`;
+
+      const summaryPct = Math.min(100, appState.summariesCount * 20);
+      document.getElementById('progress-summary-text').textContent = `${appState.summariesCount} tài liệu`;
+      document.getElementById('progress-summary-bar').style.width = `${summaryPct}%`;
+
+      // Huy hiệu
+      const badges = [
+        { name: 'Khởi động', desc: 'Có ≥ 20 XP', unlocked: appState.xp >= 20, icon: '⚡' },
+        { name: 'Nhà tóm tắt', desc: 'Tóm tắt ≥ 1 bài', unlocked: appState.summariesCount >= 1, icon: '📝' },
+        { name: 'Kỷ luật SM-2', desc: 'Ôn ≥ 2 thẻ', unlocked: masteredCards >= 2, icon: '🃏' },
+        { name: 'Chiến binh Quiz', desc: 'Hoàn thành ≥ 1 bài', unlocked: appState.quizCompleted >= 1, icon: '🏆' }
+      ];
+      document.getElementById('badges-grid').innerHTML = badges.map(b => `
+        <div class="p-3 rounded-xl border ${b.unlocked ? 'bg-indigo-50/70 border-indigo-200 text-slate-900' : 'bg-slate-50 border-slate-200/70 text-slate-400 opacity-70'}">
+          <div class="text-lg">${b.icon}</div>
+          <div class="text-xs font-bold mt-1">${b.name}</div>
+          <div class="text-[10px]">${b.desc}</div>
+        </div>
+      `).join('');
+
+      // Cảnh báo nguy cơ quên kiến thức
+      const atRisk = appState.flashcards
+        .map((c, idx) => {
+          const daysPastDue = Math.max(0, (now - new Date(c.dueDate)) / 86400000);
+          const riskScore = Math.min(99, Math.round((daysPastDue * 25) + (3 - Math.min(3, c.repetitions)) * 20 + (2.5 - (c.ef || 2.5)) * 18));
+          return { ...c, idx, riskScore };
+        })
+        .filter(c => c.riskScore >= 40)
+        .sort((a, b) => b.riskScore - a.riskScore)
+        .slice(0, 4);
+
+      document.getElementById('forgetting-count').textContent = `${atRisk.length} thẻ`;
+      document.getElementById('forgetting-list').innerHTML = atRisk.length
+        ? atRisk.map(item => `
+            <button onclick="currentCardIndex=${item.idx}; switchTab('flashcards');" class="w-full text-left p-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200/80 transition flex items-center justify-between gap-2">
+              <span class="truncate font-medium text-slate-800">${item.front}</span>
+              <span class="shrink-0 font-bold text-amber-700">${item.riskScore}%</span>
+            </button>
+          `).join('')
+        : '<p class="text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">Mức độ ghi nhớ đang rất ổn định, chưa có thẻ cảnh báo cao.</p>';
+
+      document.getElementById('storage-doc-count').textContent = `Kho tài liệu RAG: ${appState.ragDocs.length} đoạn · ${appState.telemetry.length} log`;
+
+      // Bảng telemetry
+      const tbody = document.getElementById('telemetry-tbody');
+      tbody.innerHTML = (appState.telemetry || []).slice(0, 8).map(row => `
+        <tr>
+          <td class="py-2 pr-3 whitespace-nowrap text-slate-500">${row.time}</td>
+          <td class="py-2 pr-3 font-semibold text-indigo-700">${row.module}</td>
+          <td class="py-2 pr-3 font-medium">${row.event}</td>
+          <td class="py-2 text-slate-600">${row.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================
+    // THUẬT TOÁN TÓM TẮT TRÍCH XUẤT (TF-IDF)
+    // =========================================
+    function tokenizeVietnamese(sentence) {
+      return sentence
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .split(/\s+/)
+        .filter(w => w.length > 1 && !VIETNAMESE_STOPWORDS.has(w));
+    }
+
+    function runTfIdfSummary() {
+      const input = document.getElementById('summary-input').value.trim();
+      const numSentences = parseInt(document.getElementById('summary-count').value, 10);
+
+      if (!input) {
+        showToast('Vui lòng nhập nội dung bài giảng hoặc bấm dùng văn bản mẫu!', 'error');
+        return;
+      }
+
+      // Tách câu theo dấu chấm, chấm hỏi, chấm than
+      const sentences = input
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 15);
+
+      if (sentences.length === 0) {
+        showToast('Nội dung quá ngắn để phân tích TF-IDF.', 'error');
+        return;
+      }
+
+      const tokenized = sentences.map(s => tokenizeVietnamese(s));
+      const N = sentences.length;
+
+      // Tính Document Frequency (DF)
+      const df = {};
+      tokenized.forEach(words => {
+        const uniqueWords = new Set(words);
+        uniqueWords.forEach(w => {
+          df[w] = (df[w] || 0) + 1;
+        });
+      });
+
+      // Tính trọng số toàn cục cho từ khóa và điểm từng câu
+      const globalScores = {};
+      const sentenceScores = tokenized.map((words, idx) => {
+        if (words.length === 0) return { idx, score: 0, text: sentences[idx] };
+        const tf = {};
+        words.forEach(w => {
+          tf[w] = (tf[w] || 0) + 1;
+        });
+        let total = 0;
+        Object.entries(tf).forEach(([w, count]) => {
+          const tfNorm = count / words.length;
+          const idf = Math.log((N + 1) / ((df[w] || 0) + 1)) + 1;
+          const tfidf = tfNorm * idf;
+          total += tfidf;
+          globalScores[w] = (globalScores[w] || 0) + tfidf;
+        });
+        return { idx, score: total, text: sentences[idx] };
+      });
+
+      const k = Math.min(numSentences, sentenceScores.length);
+      const selected = [...sentenceScores]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, k)
+        .sort((a, b) => a.idx - b.idx);
+
+      lastSummaryText = selected.map(s => s.text).join(' ');
+      const ratio = input.length > 0
+        ? Math.max(0, Math.round((1 - lastSummaryText.length / input.length) * 100))
+        : 0;
+
+      // Lấy top 6 từ khóa nổi bật kèm điểm TF-IDF
+      const topKeywords = Object.entries(globalScores)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([word, score]) => ({ word, score: score.toFixed(2) }));
+      lastSummaryKeywords = topKeywords.map(k => k.word);
+
+      // Hiển thị kết quả kèm điểm câu trích xuất
+      const resultBox = document.getElementById('summary-result-box');
+      resultBox.innerHTML = selected.map((s, i) => `
+        <div class="mb-2.5 last:mb-0 p-2.5 rounded-xl bg-white border border-slate-200/80">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-indigo-600 mb-1">
+            <span>Câu trích xuất #${i + 1}</span>
+            <span>Điểm TF-IDF: ${s.score.toFixed(3)}</span>
+          </div>
+          <p class="text-slate-800">${s.text}</p>
+        </div>
+      `).join('');
+
+      const badge = document.getElementById('compression-badge');
+      badge.textContent = `Giảm ${ratio}% độ dài`;
+      badge.classList.remove('hidden');
+
+      const kwContainer = document.getElementById('keywords-container');
+      const kwList = document.getElementById('keywords-list');
+      kwList.innerHTML = topKeywords.map(kw =>
+        `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100">#${kw.word} <span class="text-indigo-400">(${kw.score})</span></span>`
+      ).join('');
+      kwContainer.classList.remove('hidden');
+
+      document.getElementById('summary-actions').classList.remove('hidden');
+      document.getElementById('summary-actions').classList.add('flex');
+
+      // Tự động nạp bản tóm tắt vào kho RAG nếu chưa có
+      if (!appState.ragDocs.includes(lastSummaryText)) {
+        appState.ragDocs.unshift(lastSummaryText);
+      }
+
+      // Cập nhật thống kê, telemetry & XP
+      appState.summariesCount += 1;
+      appState.xp += 10;
+      recordTelemetry('TF-IDF', 'SUMMARIZE_DOC', `Trích xuất ${k} câu, giảm ${ratio}% độ dài`);
+      saveState();
+      showToast('Tóm tắt thành công! +10 XP', 'success');
+    }
+
+    // Hỗ trợ tải tệp .txt / .md
+    document.getElementById('summary-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('summary-input').value = String(ev.target.result || '');
+        showToast(`Đã tải tệp ${file.name}!`, 'success');
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    // Sự kiện trang Tóm tắt
+    document.getElementById('summary-count').addEventListener('input', (e) => {
+      document.getElementById('summary-count-val').textContent = e.target.value;
+    });
+    document.getElementById('btn-load-sample').addEventListener('click', () => {
+      document.getElementById('summary-input').value = SAMPLE_TEXT;
+      showToast('Đã nạp văn bản mẫu Kinh tế số!', 'info');
+    });
+    document.getElementById('btn-run-summary').addEventListener('click', runTfIdfSummary);
+    document.getElementById('btn-clear-summary').addEventListener('click', () => {
+      document.getElementById('summary-input').value = '';
+      document.getElementById('summary-result-box').innerHTML = '<p class="text-slate-400 italic">Kết quả tóm tắt và từ khóa nổi bật sẽ hiển thị tại đây.</p>';
+      document.getElementById('compression-badge').classList.add('hidden');
+      document.getElementById('keywords-container').classList.add('hidden');
+      document.getElementById('summary-actions').classList.add('hidden');
+      lastSummaryText = '';
+    });
+    document.getElementById('btn-copy-summary').addEventListener('click', () => {
+      if (!lastSummaryText) return;
+      const temp = document.createElement('textarea');
+      temp.value = lastSummaryText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Đã sao chép bản tóm tắt!', 'success');
+    });
+    document.getElementById('btn-summary-to-card').addEventListener('click', () => {
+      if (!lastSummaryText) return;
+      appState.flashcards.unshift({
+        id: Date.now(),
+        front: 'Tóm tắt trọng tâm bài giảng vừa phân tích',
+        back: lastSummaryText,
+        ef: 2.5,
+        repetitions: 0,
+        interval: 0,
+        dueDate: new Date().toISOString()
+      });
+      currentCardIndex = 0;
+      recordTelemetry('SM-2', 'AUTO_CARD_FROM_SUMMARY', 'Tạo Flashcard từ bản tóm tắt TF-IDF');
+      saveState();
+      showToast('Đã tạo Flashcard mới từ bản tóm tắt!', 'success');
+      switchTab('flashcards');
+    });
+    document.getElementById('btn-summary-to-quiz').addEventListener('click', () => {
+      if (!lastSummaryText) return;
+      const kw1 = lastSummaryKeywords[0] || 'nội dung trọng tâm';
+      const kw2 = lastSummaryKeywords[1] || 'ứng dụng số';
+      appState.quizBank.unshift({
+        question: `Theo bản tóm tắt TF-IDF vừa tạo, khái niệm nào đóng vai trò nổi bật nhất?`,
+        options: [
+          `Từ khóa trọng tâm "${kw1}" và "${kw2}" trong ngữ cảnh bài giảng`,
+          'Một thuật toán nén ảnh JPEG không liên quan',
+          'Giao thức truyền tải thư điện tử POP3 cũ',
+          'Hệ điều hành nhúng cho máy in nhiệt'
+        ],
+        correct: 0,
+        explanation: `TF-IDF xếp hạng cao các thuật ngữ đặc trưng như "${kw1}" và "${kw2}" dựa trên tần suất xuất hiện có chọn lọc.`
+      });
+      quizIndex = 0;
+      quizScore = 0;
+      recordTelemetry('Quiz', 'AUTO_QUIZ_FROM_SUMMARY', 'Sinh câu hỏi trắc nghiệm từ tóm tắt TF-IDF');
+      saveState();
+      showToast('Đã sinh câu hỏi Quiz mới từ bản tóm tắt!', 'success');
+      switchTab('quiz');
+    });
+
+    // =========================================
+    // THUẬT TOÁN FLASHCARD SUPERMEMO-2 (SM-2)
+    // =========================================
+    function renderFlashcard() {
+      const cards = appState.flashcards;
+      if (cards.length === 0) return;
+      if (currentCardIndex >= cards.length) currentCardIndex = 0;
+
+      const card = cards[currentCardIndex];
+      isCardFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+
+      document.getElementById('card-index').textContent = currentCardIndex + 1;
+      document.getElementById('card-total').textContent = cards.length;
+      document.getElementById('card-front-text').textContent = card.front;
+      document.getElementById('card-back-text').textContent = card.back;
+
+      document.getElementById('sm2-ef').textContent = (card.ef ?? 2.5).toFixed(2);
+      document.getElementById('sm2-rep').textContent = card.repetitions ?? 0;
+      document.getElementById('sm2-interval').textContent = `${card.interval ?? 0} ngày`;
+      document.getElementById('sm2-next-due').textContent = new Date(card.dueDate).toLocaleDateString('vi-VN');
+    }
+
+    function flipCard() {
+      isCardFlipped = !isCardFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+    }
+
+    document.getElementById('flashcard-stage').addEventListener('click', flipCard);
+    document.getElementById('btn-flip-card').addEventListener('click', flipCard);
+
+    function rateCard(quality) {
+      const card = appState.flashcards[currentCardIndex];
+      if (!card) return;
+
+      let { ef = 2.5, repetitions = 0, interval = 0 } = card;
+
+      // Công thức chuẩn SM-2 (chất lượng 0 - 5)
+      if (quality >= 3) {
+        if (repetitions === 0) {
+          interval = 1;
+        } else if (repetitions === 1) {
+          interval = 6;
+        } else {
+          interval = Math.round(interval * ef);
+        }
+        repetitions += 1;
+        ef = ef + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+      } else {
+        repetitions = 0;
+        interval = 1;
+        ef = Math.max(1.3, ef - 0.2);
+      }
+
+      if (ef < 1.3) ef = 1.3;
+
+      const nextDate = new Date();
+      nextDate.setDate(nextDate.getDate() + interval);
+
+      card.ef = ef;
+      card.repetitions = repetitions;
+      card.interval = interval;
+      card.dueDate = nextDate.toISOString();
+
+      appState.xp += quality >= 3 ? 5 : 2;
+      recordTelemetry('SM-2', `RATE_Q${quality}`, `EF=${ef.toFixed(2)}, interval=${interval} ngày`);
+      saveState();
+
+      showToast(
+        quality >= 3
+          ? `Đã cập nhật SM-2 (điểm ${quality}): Ôn sau ${interval} ngày (+5 XP)`
+          : `Điểm ${quality}: Đặt lại chu kỳ ôn ngắn (+2 XP)`,
+        quality >= 3 ? 'success' : 'info'
+      );
+
+      // Chuyển sang thẻ tiếp theo
+      currentCardIndex = (currentCardIndex + 1) % appState.flashcards.length;
+      renderFlashcard();
+    }
+
+    // Thêm thẻ Flashcard mới
+    document.getElementById('btn-toggle-add-card').addEventListener('click', () => {
+      document.getElementById('add-card-panel').classList.toggle('hidden');
+    });
+    document.getElementById('btn-cancel-add-card').addEventListener('click', () => {
+      document.getElementById('add-card-panel').classList.add('hidden');
+    });
+    document.getElementById('btn-save-card').addEventListener('click', () => {
+      const front = document.getElementById('new-card-front').value.trim();
+      const back = document.getElementById('new-card-back').value.trim();
+      if (!front || !back) {
+        showToast('Vui lòng nhập đầy đủ cả mặt trước và mặt sau!', 'error');
+        return;
+      }
+      appState.flashcards.unshift({
+        id: Date.now(),
+        front,
+        back,
+        ef: 2.5,
+        repetitions: 0,
+        interval: 0,
+        dueDate: new Date().toISOString()
+      });
+      document.getElementById('new-card-front').value = '';
+      document.getElementById('new-card-back').value = '';
+      document.getElementById('add-card-panel').classList.add('hidden');
+      currentCardIndex = 0;
+      saveState();
+      renderFlashcard();
+      showToast('Đã thêm thẻ Flashcard mới!', 'success');
+    });
+
+    // =========================================
+    // TRẮC NGHIỆM ÔN LUYỆN (GAMIFICATION)
+    // =========================================
+    function renderQuizQuestion() {
+      const bank = appState.quizBank;
+      if (quizIndex >= bank.length) quizIndex = 0;
+      const q = bank[quizIndex];
+      quizAnswered = false;
+
+      document.getElementById('quiz-card').classList.remove('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+
+      document.getElementById('quiz-current').textContent = quizIndex + 1;
+      document.getElementById('quiz-total').textContent = bank.length;
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / bank.length) * 100}%`;
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      const optionsBox = document.getElementById('quiz-options');
+      optionsBox.innerHTML = q.options.map((opt, idx) => `
+        <button onclick="selectQuizOption(${idx})" data-opt="${idx}" class="quiz-opt w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 text-sm font-medium text-slate-800 transition">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold mr-2.5">${String.fromCharCode(65 + idx)}</span>
+          ${opt}
+        </button>
+      `).join('');
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('btn-next-question').classList.add('hidden');
+    }
+
+    function selectQuizOption(selectedIndex) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = appState.quizBank[quizIndex];
+      const isCorrect = selectedIndex === q.correct;
+
+      if (isCorrect) {
+        quizScore += 1;
+        appState.xp += 15;
+        recordTelemetry('Quiz', 'ANSWER_CORRECT', `Câu ${quizIndex + 1} (+15 XP)`);
+        saveState();
+      } else {
+        recordTelemetry('Quiz', 'ANSWER_WRONG', `Câu ${quizIndex + 1}`);
+        saveState();
+      }
+
+      document.querySelectorAll('.quiz-opt').forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correct) {
+          btn.className = 'quiz-opt w-full text-left px-4 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-sm font-semibold text-emerald-900';
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = 'quiz-opt w-full text-left px-4 py-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-sm font-semibold text-rose-900';
+        } else {
+          btn.className = 'quiz-opt w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-400 opacity-75';
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.className = `rounded-2xl p-4 text-sm leading-relaxed border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}`;
+      fb.innerHTML = `<strong>${isCorrect ? '✅ Chính xác! (+15 XP)' : '❌ Chưa chính xác.'}</strong> ${q.explanation}`;
+      fb.classList.remove('hidden');
+
+      document.getElementById('quiz-score').textContent = quizScore;
+      const nextBtn = document.getElementById('btn-next-question');
+      nextBtn.textContent = quizIndex === appState.quizBank.length - 1 ? 'Xem kết quả tổng kết' : 'Câu tiếp theo →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-next-question').addEventListener('click', () => {
+      if (quizIndex < appState.quizBank.length - 1) {
+        quizIndex += 1;
+        renderQuizQuestion();
+      } else {
+        appState.quizCompleted += 1;
+        recordTelemetry('Quiz', 'COMPLETE_SESSION', `Đúng ${quizScore}/${appState.quizBank.length}`);
+        saveState();
+        document.getElementById('quiz-card').classList.add('hidden');
+        document.getElementById('quiz-summary').classList.remove('hidden');
+        document.getElementById('final-correct').textContent = quizScore;
+        document.getElementById('final-total').textContent = appState.quizBank.length;
+        document.getElementById('final-xp-earned').textContent = quizScore * 15;
+      }
+    });
+
+    function restartQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    }
+    document.getElementById('btn-restart-quiz').addEventListener('click', restartQuiz);
+
+    // =========================================
+    // MÔ-ĐUN RAG / LLM MÔ PHỎNG
+    // =========================================
+    function renderRagDocs() {
+      const box = document.getElementById('rag-docs-list');
+      if (!box) return;
+      box.innerHTML = appState.ragDocs.map((doc, i) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-start justify-between gap-2">
+          <span class="line-clamp-3"><strong>#${i + 1}:</strong> ${doc}</span>
+          <button onclick="removeRagDoc(${i})" class="text-rose-500 hover:text-rose-700 font-bold shrink-0">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeRagDoc(index) {
+      appState.ragDocs.splice(index, 1);
+      saveState();
+      renderRagDocs();
+    }
+
+    document.getElementById('btn-add-rag-doc').addEventListener('click', () => {
+      const input = document.getElementById('rag-new-doc');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('Vui lòng nhập nội dung đoạn tài liệu RAG!', 'error');
+        return;
+      }
+      appState.ragDocs.unshift(text);
+      input.value = '';
+      recordTelemetry('RAG', 'ADD_CHUNK', 'Nạp đoạn tài liệu mới vào kho ngữ cảnh');
+      saveState();
+      renderRagDocs();
+      showToast('Đã nạp đoạn tài liệu vào kho RAG!', 'success');
+    });
+
+    function runRagQuery() {
+      const query = document.getElementById('rag-query-input').value.trim();
+      if (!query) {
+        showToast('Vui lòng nhập câu hỏi cần truy vấn!', 'error');
+        return;
+      }
+
+      const qTokens = new Set(tokenizeVietnamese(query));
+      const scored = appState.ragDocs.map((doc, idx) => {
+        const dTokens = tokenizeVietnamese(doc);
+        let overlap = 0;
+        qTokens.forEach(t => { if (dTokens.includes(t)) overlap += 1; });
+        const score = qTokens.size > 0 ? overlap / qTokens.size : 0;
+        return { idx, doc, score, overlap };
+      }).sort((a, b) => b.score - a.score);
+
+      const topMatches = scored.filter(item => item.overlap > 0).slice(0, 2);
+      const answerBox = document.getElementById('rag-answer-box');
+      const sourcesBox = document.getElementById('rag-sources-box');
+      const sourcesList = document.getElementById('rag-sources-list');
+
+      if (topMatches.length === 0) {
+        // Fallback an toàn khi thiếu ngữ cảnh liên quan
+        answerBox.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+            <p class="font-bold mb-1">🛡️ Fallback an toàn (Thiếu ngữ cảnh phù hợp)</p>
+            <p>Không tìm thấy đoạn tài liệu đủ liên quan trong kho RAG của <strong>AI Study</strong> cho câu hỏi: <em>“${query}”</em>. Hệ thống từ chối suy đoán để tránh ảo giác (hallucination). Hãy nạp thêm tài liệu bài giảng ở cột bên trái rồi thử lại.</p>
+          </div>
+        `;
+        sourcesBox.classList.add('hidden');
+        recordTelemetry('RAG', 'FALLBACK_NO_CONTEXT', query);
+        saveState();
+        return;
+      }
+
+      const combinedContext = topMatches.map(m => m.doc).join(' ');
+      answerBox.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+            ✓ Phản hồi bám sát ngữ cảnh (Confidence: ${Math.min(98, Math.round(topMatches[0].score * 100 + 45))}%)
+          </div>
+          <p class="text-slate-800">Dựa trên tài liệu đã lưu trong hệ thống: <strong>${combinedContext}</strong></p>
+        </div>
+      `;
+
+      sourcesList.innerHTML = topMatches.map(m => `
+        <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-slate-700">
+          <span class="font-bold text-indigo-700">Chunk #${m.idx + 1}</span> (khớp ${m.overlap} từ khóa): ${m.doc}
+        </div>
+      `).join('');
+      sourcesBox.classList.remove('hidden');
+
+      appState.xp += 5;
+      recordTelemetry('RAG', 'QUERY_GROUNDED', `Khớp ${topMatches.length} chunk (+5 XP)`);
+      saveState();
+      showToast('Truy vấn RAG hoàn tất! +5 XP', 'success');
+    }
+
+    document.getElementById('btn-run-rag').addEventListener('click', runRagQuery);
+    document.getElementById('rag-query-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runRagQuery();
+      }
+    });
+
+    // Gắn sự kiện Import JSON
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      handleImportJson(e.target.files && e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('import-json-dashboard').addEventListener('change', (e) => {
+      handleImportJson(e.target.files && e.target.files[0]);
+      e.target.value = '';
+    });
+
+    // Khởi tạo khi tải trang
+    window.addEventListener('DOMContentLoaded', () => {
+      updateDashboardUI();
+      renderFlashcard();
+      renderQuizQuestion();
+      renderRagDocs();
+    });
+  </script>
+</body>
+</html>
